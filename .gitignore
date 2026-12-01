@@ -6,3 +6,5 @@ dist/
 *.tpz
 *.tmp
 godot.zip
+__pycache__/
+*.pyc

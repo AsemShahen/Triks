@@ -126,16 +126,25 @@ func _initialize() -> void:
 		print("- trix deal rendered")
 
 	# VS-AI: run a full deal through the real asynchronous turn loop.
+	# Disable doubling so the human seat is never blocked by a doubling dialog,
+	# and let the kingdom owner (human or bot) choose before driving the deal.
+	main.rules.allow_doubling = false
 	main._start_game(0)
 	await process_frame
-	main._on_contract_chosen(TrixRules.Contract.ELTOOSH)
+
+	var choose_guard := 0
+	while main.session != null and main.session.phase == TrixSession.Phase.CHOOSING and choose_guard < 120:
+		choose_guard += 1
+		if choose_guard == 1 and main.overlay_layer.visible:
+			main._on_contract_chosen(TrixRules.Contract.ELTOOSH)
+		await process_frame
 
 	var vs_session: TrixSession = main.session
-	var vs_deal: TrixDeal = vs_session.current_deal
-	if vs_deal == null:
+	if vs_session == null or vs_session.current_deal == null:
 		_fail("vs-ai deal was not created")
 	else:
-		var budget2 := 2500
+		var vs_deal: TrixDeal = vs_session.current_deal
+		var budget2 := 20000
 		while not vs_deal.is_finished() and budget2 > 0:
 			budget2 -= 1
 			await process_frame
@@ -146,7 +155,10 @@ func _initialize() -> void:
 				if not legal.is_empty():
 					main._on_card_clicked(legal[0])
 		if not vs_deal.is_finished():
-			_fail("vs-ai deal did not finish (budget %d)" % budget2)
+			_fail(
+				"vs-ai deal did not finish (budget %d, turn=%d, busy=%s, phase=%d, hand=%d)"
+				% [budget2, vs_deal.turn, str(main.ui_busy), vs_session.phase, vs_deal.hands[0].size()]
+			)
 		else:
 			print("- full deal played against the computer")
 

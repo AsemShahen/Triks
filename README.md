@@ -13,9 +13,11 @@ Built with **Godot 4** and shipped as a single self-contained executable.
 - 4 kingdoms = 20 deals; the five contracts of each kingdom sum to zero (apart from the extra doubling penalty).
 - Two modes: **against the computer** (3 bots) or **local hot-seat** (4 players on one machine).
 - Bilingual UI: **English (default)** and Arabic with full RTL support, switchable instantly from Settings or the language button on the main menu.
-- Cards drawn entirely in code, so they stay sharp at any resolution.
+- Cards drawn entirely in code, so they stay sharp at any resolution: traditional pip layouts for the number cards and a separate portrait for the Jack, Queen and King.
 - Trix cards shown in vertical suit columns, from the Ace at the top down to the 2.
 - Confirmation before closing the game (Yes / No).
+
+![Card faces drawn in code](docs/cards.png)
 
 ---
 
@@ -26,7 +28,7 @@ Download the latest release from the **[Releases](https://github.com/AsemShahen/
 ### `.deb` package (Kubuntu / Ubuntu / Debian)
 
 ```bash
-sudo apt install ./trix_1.1.1_amd64.deb
+sudo apt install ./trix_1.2.0_amd64.deb
 ```
 
 Then look for **Trix** in your application menu, or run:
@@ -44,14 +46,14 @@ sudo apt remove trix
 ### Portable AppImage
 
 ```bash
-chmod +x Trix-1.1.1-x86_64.AppImage
-./Trix-1.1.1-x86_64.AppImage
+chmod +x Trix-1.2.0-x86_64.AppImage
+./Trix-1.2.0-x86_64.AppImage
 ```
 
 It runs on most Linux distributions without installation. If FUSE is unavailable:
 
 ```bash
-APPIMAGE_EXTRACT_AND_RUN=1 ./Trix-1.1.1-x86_64.AppImage
+APPIMAGE_EXTRACT_AND_RUN=1 ./Trix-1.2.0-x86_64.AppImage
 ```
 
 Once installed, the game never needs an internet connection.
@@ -91,16 +93,16 @@ GODOT=~/Downloads/Godot_v4.7.2-stable_linux.x86_64 ./packaging/export.sh
 
 ```bash
 # .deb package
-VERSION=1.1.1 python3 packaging/deb.py
+VERSION=1.2.0 python3 packaging/deb.py
 
 # AppImage (requires appimagetool)
-APPIMAGETOOL=/path/to/squashfs-root/AppRun VERSION=1.1.1 ./packaging/appimage.sh
+APPIMAGETOOL=/path/to/squashfs-root/AppRun VERSION=1.2.0 ./packaging/appimage.sh
 ```
 
 The outputs land in `dist/`:
 
-- `trix_1.1.1_amd64.deb`
-- `Trix-1.1.1-x86_64.AppImage`
+- `trix_1.2.0_amd64.deb`
+- `Trix-1.2.0-x86_64.AppImage`
 
 4. Or install into your home directory only (no administrator rights):
 
@@ -127,6 +129,17 @@ To remove it:
 | Start a game | From the main menu |
 | Close the game | The window close button or **Quit**, then choose **Yes** |
 | Switch language | The language button on the main menu, or Settings → Language |
+
+---
+
+## Card faces
+
+Every card is drawn at runtime — no image assets are shipped. Number cards use the
+traditional pip layouts, so the 10 really shows ten pips, the 7 has its centre pip and
+the bottom-half pips are turned upside down. The face cards each have their own portrait:
+a feathered cap for the Jack, a jewelled tiara for the Queen, and a crown and beard for
+the King. The artwork is tinted with the suit colour and scales cleanly from the small
+Trix columns up to a full window.
 
 ---
 
@@ -202,7 +215,7 @@ plus a full UI flow test and layout checks at several window sizes (cards never 
 
 ## Automatic releases
 
-Pushing a tag starting with `v` (for example `v1.1.1`):
+Pushing a tag starting with `v` (for example `v1.2.0`):
 
 1. GitHub Actions runs the full test suite.
 2. It exports the Linux executable.
@@ -210,8 +223,8 @@ Pushing a tag starting with `v` (for example `v1.1.1`):
 4. It creates a GitHub Release and attaches both files automatically.
 
 ```bash
-git tag v1.1.1
-git push origin v1.1.1
+git tag v1.2.0
+git push origin v1.2.0
 ```
 
 You can also start the build manually from **Actions → Release → Run workflow**.

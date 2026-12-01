@@ -26,8 +26,10 @@ var _hovered := false
 
 
 func _ready() -> void:
-	custom_minimum_size = Vector2(CARD_W, CARD_H)
-	size = Vector2(CARD_W, CARD_H)
+	# Do not clobber a size that was requested before the node entered the tree.
+	if custom_minimum_size.x <= 0.0:
+		custom_minimum_size = Vector2(CARD_W, CARD_H)
+		size = Vector2(CARD_W, CARD_H)
 	mouse_entered.connect(_on_hover.bind(true))
 	mouse_exited.connect(_on_hover.bind(false))
 
@@ -93,26 +95,314 @@ func _draw_face(rect: Rect2) -> void:
 	draw_style_box(face, rect)
 
 	var color := RED if TrixCards.is_red(card) else INK
+	var rank_index := TrixCards.rank(card)
+
+	# Centre artwork: traditional pip layouts for number cards, stylised
+	# portraits for the court cards, and an ornate single pip for the ace.
+	if rank_index >= TrixCards.JACK and rank_index <= TrixCards.KING:
+		_draw_court(rank_index, color)
+	else:
+		_draw_pips(rank_index, color)
+
+	# Corner indices, with a mirrored pair in the bottom-right corner.
 	var font := get_theme_default_font()
-	var fs := int(size.y * 0.175)
-	var pad := size.x * 0.085
-
-	var rank_text: String = TrixCards.RANK_NAMES[TrixCards.rank(card)]
-	draw_string(font, Vector2(pad, pad + fs * 0.86), rank_text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, color)
-	_draw_suit(Vector2(pad + fs * 0.45, pad + fs * 1.45), fs * 0.42, TrixCards.suit(card), color)
-
-	# Mirrored corner, drawn upside down in the bottom-right.
+	var fs := int(size.y * 0.14)
+	var pad := size.x * 0.065
+	var rank_text: String = TrixCards.RANK_NAMES[rank_index]
+	_draw_corner(font, fs, pad, rank_text, color)
 	draw_set_transform(Vector2(size.x, size.y), PI, Vector2.ONE)
-	draw_string(font, Vector2(pad, pad + fs * 0.86), rank_text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, color)
-	_draw_suit(Vector2(pad + fs * 0.45, pad + fs * 1.45), fs * 0.42, TrixCards.suit(card), color)
+	_draw_corner(font, fs, pad, rank_text, color)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-
-	# Large centre pip.
-	_draw_suit(Vector2(size.x * 0.5, size.y * 0.58), size.x * 0.26, TrixCards.suit(card), color)
 
 	if selected:
 		var glow := UiKit.style(Color(0, 0, 0, 0), 9, UiKit.GOLD, 3)
 		draw_style_box(glow, rect)
+
+
+func _draw_corner(font: Font, fs: int, pad: float, rank_text: String, color: Color) -> void:
+	draw_string(font, Vector2(pad, pad + fs * 0.86), rank_text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, color)
+	_draw_suit(Vector2(pad + fs * 0.45, pad + fs * 1.45), fs * 0.42, TrixCards.suit(card), color)
+
+
+## Positions are normalised inside the card. The bottom half is drawn upside
+## down, as on a real deck, so the pips point towards the middle.
+func _pip_positions(rank_index: int) -> Array:
+	var left := 0.36
+	var right := 0.64
+	match rank_index:
+		0:
+			return [Vector2(0.5, 0.21), Vector2(0.5, 0.79)]
+		1:
+			return [Vector2(0.5, 0.18), Vector2(0.5, 0.5), Vector2(0.5, 0.82)]
+		2:
+			return [
+				Vector2(left, 0.20), Vector2(right, 0.20),
+				Vector2(left, 0.80), Vector2(right, 0.80),
+			]
+		3:
+			return [
+				Vector2(left, 0.20), Vector2(right, 0.20),
+				Vector2(0.5, 0.5),
+				Vector2(left, 0.80), Vector2(right, 0.80),
+			]
+		4:
+			return [
+				Vector2(left, 0.20), Vector2(right, 0.20),
+				Vector2(left, 0.5), Vector2(right, 0.5),
+				Vector2(left, 0.80), Vector2(right, 0.80),
+			]
+		5:
+			return [
+				Vector2(left, 0.20), Vector2(right, 0.20),
+				Vector2(left, 0.5), Vector2(right, 0.5),
+				Vector2(0.5, 0.35),
+				Vector2(left, 0.80), Vector2(right, 0.80),
+			]
+		6:
+			return [
+				Vector2(left, 0.20), Vector2(right, 0.20),
+				Vector2(left, 0.5), Vector2(right, 0.5),
+				Vector2(0.5, 0.35), Vector2(0.5, 0.65),
+				Vector2(left, 0.80), Vector2(right, 0.80),
+			]
+		7:
+			return [
+				Vector2(left, 0.18), Vector2(right, 0.18),
+				Vector2(left, 0.39), Vector2(right, 0.39),
+				Vector2(0.5, 0.5),
+				Vector2(left, 0.61), Vector2(right, 0.61),
+				Vector2(left, 0.82), Vector2(right, 0.82),
+			]
+		8:
+			return [
+				Vector2(left, 0.17), Vector2(right, 0.17),
+				Vector2(left, 0.39), Vector2(right, 0.39),
+				Vector2(0.5, 0.28), Vector2(0.5, 0.72),
+				Vector2(left, 0.61), Vector2(right, 0.61),
+				Vector2(left, 0.83), Vector2(right, 0.83),
+			]
+		_:
+			return []
+
+
+func _draw_pips(rank_index: int, color: Color) -> void:
+	if rank_index == TrixCards.ACE:
+		var centre := Vector2(size.x * 0.5, size.y * 0.55)
+		draw_arc(centre, size.x * 0.34, 0.0, TAU, 40, Color(color, 0.22), maxf(1.0, size.x * 0.012), true)
+		draw_arc(centre, size.x * 0.27, 0.0, TAU, 40, Color(color, 0.16), maxf(1.0, size.x * 0.008), true)
+		_draw_suit(centre, size.x * 0.27, TrixCards.suit(card), color)
+		return
+
+	var positions := _pip_positions(rank_index)
+	if positions.is_empty():
+		return
+	var count := positions.size()
+	var s := size.x * 0.132
+	if count >= 9:
+		s = size.x * 0.088
+	elif count >= 6:
+		s = size.x * 0.102
+
+	for pos in positions:
+		var centre := Vector2(size.x * pos.x, size.y * pos.y)
+		if pos.y > 0.53:
+			draw_set_transform(centre, PI, Vector2.ONE)
+			_draw_suit(Vector2.ZERO, s, TrixCards.suit(card), color)
+			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		else:
+			_draw_suit(centre, s, TrixCards.suit(card), color)
+
+
+# ---------------------------------------------------------------------------
+# Court cards
+# ---------------------------------------------------------------------------
+
+func _draw_court(rank_index: int, color: Color) -> void:
+	var panel := Rect2(size.x * 0.265, size.y * 0.15, size.x * 0.47, size.y * 0.70)
+	var frame := UiKit.style(Color("#fcf9f0"), 4, Color("#c9bda3"), 1)
+	draw_style_box(frame, panel)
+	var inner := panel.grow(-2.0)
+	draw_rect(inner, Color(UiKit.GOLD, 0.55), false, 1.0)
+
+	var ink := Color("#2a2118")
+	var skin := Color("#f3d7b6")
+	var hair := Color("#3a2a1c")
+	var gold := UiKit.GOLD
+	var accent := color
+	var cloth := accent.darkened(0.35)
+	if not TrixCards.is_red(card):
+		cloth = Color("#413a33")
+
+	var head := _p(inner, 0.5, 0.43)
+	var r := minf(inner.size.x, inner.size.y) * 0.23
+
+	# Soft shadow behind the head, then the long hair of the queen.
+	draw_circle(head + Vector2(0, r * 0.25), r * 1.16, Color(0, 0, 0, 0.08))
+	if rank_index == TrixCards.QUEEN:
+		_court_poly(inner, [
+			0.22, 0.30, 0.34, 0.20, 0.40, 0.55, 0.39, 1.0, 0.12, 1.0, 0.10, 0.55,
+		], hair)
+		_court_poly(inner, [
+			0.78, 0.30, 0.66, 0.20, 0.60, 0.55, 0.61, 1.0, 0.88, 1.0, 0.90, 0.55,
+		], hair)
+
+	# Robe, then the pale collar with gold trim.
+	_court_poly(inner, [
+		0.0, 1.0, 1.0, 1.0, 0.86, 0.72, 0.70, 0.64, 0.30, 0.64, 0.14, 0.72,
+	], cloth)
+	_court_poly(inner, [
+		0.30, 0.64, 0.70, 0.64, 0.56, 0.80, 0.44, 0.80,
+	], Color("#fbf7ec"))
+	draw_line(_p(inner, 0.30, 0.64), _p(inner, 0.44, 0.80), gold, maxf(1.0, r * 0.10), true)
+	draw_line(_p(inner, 0.70, 0.64), _p(inner, 0.56, 0.80), gold, maxf(1.0, r * 0.10), true)
+
+	# Neck.
+	draw_rect(Rect2(head + Vector2(-r * 0.28, r * 0.55), Vector2(r * 0.56, r * 0.80)), skin)
+
+	# Hair cap first, face on top: the crescent left behind reads as hair.
+	draw_circle(head + Vector2(0, -r * 0.14), r * 1.04, hair)
+	var face := head + Vector2(0, r * 0.10)
+	draw_circle(face, r * 0.96, skin)
+	draw_arc(face, r * 0.96, 0.0, TAU, 28, Color(ink, 0.55), maxf(0.8, r * 0.05), true)
+
+	# Beard before the mouth so the chin stays visible.
+	if rank_index == TrixCards.KING:
+		var beard := PackedVector2Array([
+			head + Vector2(-0.60 * r, 0.42 * r),
+			head + Vector2(0.60 * r, 0.42 * r),
+			head + Vector2(0.48 * r, 0.98 * r),
+			head + Vector2(0.0, 1.16 * r),
+			head + Vector2(-0.48 * r, 0.98 * r),
+		])
+		draw_colored_polygon(beard, hair)
+
+	# Brows, eyes, nose and mouth.
+	var eye_dx := r * 0.35
+	var eye_y := face.y - r * 0.02
+	var eye_r := maxf(0.9, r * 0.085)
+	draw_line(
+		Vector2(face.x - eye_dx - r * 0.15, eye_y - r * 0.32),
+		Vector2(face.x - eye_dx + r * 0.15, eye_y - r * 0.36),
+		ink, maxf(0.8, r * 0.07), true
+	)
+	draw_line(
+		Vector2(face.x + eye_dx - r * 0.15, eye_y - r * 0.36),
+		Vector2(face.x + eye_dx + r * 0.15, eye_y - r * 0.32),
+		ink, maxf(0.8, r * 0.07), true
+	)
+	draw_circle(Vector2(face.x - eye_dx, eye_y), eye_r, ink)
+	draw_circle(Vector2(face.x + eye_dx, eye_y), eye_r, ink)
+	draw_line(
+		Vector2(face.x, eye_y + r * 0.05),
+		Vector2(face.x - r * 0.05, eye_y + r * 0.24),
+		Color(ink, 0.6), maxf(0.7, r * 0.055), true
+	)
+	if rank_index == TrixCards.KING:
+		draw_line(
+			Vector2(face.x - r * 0.34, face.y + r * 0.30),
+			Vector2(face.x - r * 0.06, face.y + r * 0.24),
+			hair, maxf(1.0, r * 0.12), true
+		)
+		draw_line(
+			Vector2(face.x + r * 0.34, face.y + r * 0.30),
+			Vector2(face.x + r * 0.06, face.y + r * 0.24),
+			hair, maxf(1.0, r * 0.12), true
+		)
+	else:
+		draw_line(
+			Vector2(face.x - r * 0.16, face.y + r * 0.38),
+			Vector2(face.x + r * 0.16, face.y + r * 0.38),
+			ink, maxf(0.8, r * 0.07), true
+		)
+
+	match rank_index:
+		TrixCards.JACK:
+			_draw_jack_head(head, r, gold, accent)
+		TrixCards.QUEEN:
+			_draw_queen_head(head, r, gold, accent)
+		TrixCards.KING:
+			_draw_king_head(head, r, gold, accent)
+
+	# Suit badge on the chest.
+	draw_circle(_p(inner, 0.5, 0.90), maxf(2.0, r * 0.36), Color("#fbf7ec"))
+	_draw_suit(_p(inner, 0.5, 0.90), maxf(2.6, r * 0.46), TrixCards.suit(card), accent)
+
+
+func _draw_jack_head(head: Vector2, r: float, gold: Color, accent: Color) -> void:
+	# Slanted cap with a feather.
+	var cap := PackedVector2Array([
+		head + Vector2(-0.92 * r, -0.76 * r),
+		head + Vector2(-0.70 * r, -1.30 * r),
+		head + Vector2(0.28 * r, -1.44 * r),
+		head + Vector2(0.92 * r, -1.04 * r),
+		head + Vector2(0.86 * r, -0.72 * r),
+	])
+	draw_colored_polygon(cap, accent.darkened(0.22))
+	draw_line(
+		head + Vector2(-0.86 * r, -0.78 * r),
+		head + Vector2(0.88 * r, -0.78 * r),
+		gold, maxf(1.0, r * 0.12), true
+	)
+	draw_line(
+		head + Vector2(0.52 * r, -1.22 * r),
+		head + Vector2(1.02 * r, -1.86 * r),
+		Color("#8a6a2f"), maxf(1.2, r * 0.18), true
+	)
+	draw_circle(head + Vector2(1.02 * r, -1.86 * r), maxf(0.8, r * 0.11), accent)
+
+
+func _draw_queen_head(head: Vector2, r: float, gold: Color, accent: Color) -> void:
+	# Tiara: a band with three points, each topped by a jewel.
+	draw_rect(
+		Rect2(head + Vector2(-0.66 * r, -1.06 * r), Vector2(1.32 * r, 0.24 * r)),
+		gold
+	)
+	var spikes := [
+		Vector2(-0.44, -0.36), Vector2(0.0, -0.58), Vector2(0.44, -0.36),
+	]
+	for s in spikes:
+		var tip: Vector2 = head + Vector2(s.x * r, -0.94 * r + s.y * r)
+		var left: Vector2 = head + Vector2((s.x - 0.20) * r, -0.96 * r)
+		var right: Vector2 = head + Vector2((s.x + 0.20) * r, -0.96 * r)
+		draw_colored_polygon(PackedVector2Array([left, tip, right]), gold)
+		draw_circle(tip, maxf(0.8, r * 0.11), accent)
+	# Earrings.
+	draw_circle(head + Vector2(-r * 0.92, r * 0.44), maxf(0.8, r * 0.10), Color("#fbf7ec"))
+	draw_circle(head + Vector2(r * 0.92, r * 0.44), maxf(0.8, r * 0.10), Color("#fbf7ec"))
+
+
+func _draw_king_head(head: Vector2, r: float, gold: Color, accent: Color) -> void:
+	# Broad crown with three points and jewels.
+	var crown := PackedVector2Array([
+		head + Vector2(-0.86 * r, -0.86 * r),
+		head + Vector2(-0.86 * r, -1.54 * r),
+		head + Vector2(-0.44 * r, -1.14 * r),
+		head + Vector2(0.0, -1.70 * r),
+		head + Vector2(0.44 * r, -1.14 * r),
+		head + Vector2(0.86 * r, -1.54 * r),
+		head + Vector2(0.86 * r, -0.86 * r),
+	])
+	draw_colored_polygon(crown, gold)
+	draw_rect(
+		Rect2(head + Vector2(-0.84 * r, -1.04 * r), Vector2(1.68 * r, 0.24 * r)),
+		gold.darkened(0.18)
+	)
+	for dx in [-0.52, 0.0, 0.52]:
+		draw_circle(head + Vector2(dx * r, -0.92 * r), maxf(0.8, r * 0.10), accent)
+
+
+
+func _p(rect: Rect2, nx: float, ny: float) -> Vector2:
+	return rect.position + Vector2(rect.size.x * nx, rect.size.y * ny)
+
+
+func _court_poly(rect: Rect2, coords: Array, color: Color) -> void:
+	var points := PackedVector2Array()
+	var i := 0
+	while i + 1 < coords.size():
+		points.append(_p(rect, coords[i], coords[i + 1]))
+		i += 2
+	draw_colored_polygon(points, color)
 
 
 func _draw_back(rect: Rect2) -> void:

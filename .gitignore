@@ -1,0 +1,8 @@
+.godot/
+build/
+dist/
+*.deb
+*.AppImage
+*.tpz
+*.tmp
+godot.zip

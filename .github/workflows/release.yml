@@ -1,0 +1,83 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: بناء الحزم ونشر الإصدار
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: تجهيز الأدوات
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y unzip python3
+
+      - name: تنزيل Godot وقوالب التصدير
+        run: |
+          set -euo pipefail
+          curl -L --retry 3 -o godot.zip \
+            "https://downloads.godotengine.org/?version=4.7.2&flavor=stable&slug=linux.x86_64.zip&platform=linux.64"
+          unzip -q godot.zip
+          chmod +x Godot_v4.7.2-stable_linux.x86_64
+          echo "GODOT=$PWD/Godot_v4.7.2-stable_linux.x86_64" >> "$GITHUB_ENV"
+
+          curl -L --retry 3 -o templates.tpz \
+            "https://downloads.godotengine.org/?version=4.7.2&flavor=stable&slug=export_templates.tpz&platform=templates"
+          mkdir -p "$HOME/.local/share/godot/export_templates/4.7.2.stable"
+          unzip -q -j templates.tpz -d "$HOME/.local/share/godot/export_templates/4.7.2.stable"
+
+      - name: تشغيل الاختبارات
+        run: ./tests/run_tests.sh
+
+      - name: تصدير ملف لينكس
+        run: ./packaging/export.sh
+
+      - name: بناء حزمة .deb
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_REF_TYPE" == "tag" ]]; then
+            VERSION="${GITHUB_REF_NAME#v}"
+          else
+            VERSION="0.0.0-dev.${GITHUB_RUN_NUMBER}"
+          fi
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          VERSION="$VERSION" python3 packaging/deb.py
+
+      - name: بناء AppImage
+        run: |
+          set -euo pipefail
+          curl -L --retry 3 -o appimagetool \
+            "https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage"
+          chmod +x appimagetool
+          ./appimagetool --appimage-extract
+          chmod +x squashfs-root/AppRun
+          APPIMAGETOOL="$PWD/squashfs-root/AppRun" VERSION="$VERSION" ./packaging/appimage.sh
+
+      - name: حفظ النواتج كـ Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: trix-linux-${{ env.VERSION }}
+          path: dist/*
+          if-no-files-found: error
+
+      - name: نشر الإصدار على GitHub
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" dist/* --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" dist/* \
+              --title "تريكس $GITHUB_REF_NAME" \
+              --generate-notes
+          fi

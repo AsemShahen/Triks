@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="felt" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1d7150"/>
+      <stop offset="1" stop-color="#0a1811"/>
+    </linearGradient>
+  </defs>
+  <rect x="8" y="8" width="240" height="240" rx="44" fill="url(#felt)" stroke="#dcb75f" stroke-width="6"/>
+  <g transform="rotate(-10 128 128)">
+    <rect x="74" y="52" width="108" height="152" rx="14" fill="#fbf8f1" stroke="#dcb75f" stroke-width="4"/>
+    <path d="M128 128
+             C 104 108, 96 92, 106 82
+             C 114 74, 126 78, 128 90
+             C 130 78, 142 74, 150 82
+             C 160 92, 152 108, 128 128 Z"
+          fill="#c0392b"/>
+    <text x="86" y="76" font-family="serif" font-size="26" font-weight="bold" fill="#1c1c1c">T</text>
+  </g>
+</svg>

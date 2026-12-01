@@ -30,11 +30,14 @@ fi
 rm -rf "$APPDIR"
 mkdir -p "$APPDIR/usr/bin" \
 	"$APPDIR/usr/share/applications" \
-	"$APPDIR/usr/share/icons/hicolor/scalable/apps"
+	"$APPDIR/usr/share/icons/hicolor/scalable/apps" \
+	"$APPDIR/usr/share/icons/hicolor/256x256/apps"
 
 install -m 755 "$BINARY" "$APPDIR/usr/bin/trix"
 install -m 644 assets/icon.svg "$APPDIR/trix.svg"
-cp assets/icon.svg "$APPDIR/.DirIcon"
+install -m 644 assets/icon.png "$APPDIR/trix.png"
+# appimagetool validates .DirIcon strictly; use the raster version.
+install -m 644 assets/icon.png "$APPDIR/.DirIcon"
 
 cat > "$APPDIR/trix.desktop" <<'EOF'
 [Desktop Entry]
@@ -52,6 +55,7 @@ EOF
 chmod 644 "$APPDIR/trix.desktop"
 cp "$APPDIR/trix.desktop" "$APPDIR/usr/share/applications/trix.desktop"
 cp assets/icon.svg "$APPDIR/usr/share/icons/hicolor/scalable/apps/trix.svg"
+cp assets/icon.png "$APPDIR/usr/share/icons/hicolor/256x256/apps/trix.png"
 
 cat > "$APPDIR/AppRun" <<'EOF'
 #!/bin/sh

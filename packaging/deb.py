@@ -23,6 +23,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 BINARY = ROOT / "build" / "Trix.x86_64"
 ICON = ROOT / "assets" / "icon.svg"
+ICON_PNG = ROOT / "assets" / "icon.png"
 README = ROOT / "README.md"
 DIST = ROOT / "dist"
 
@@ -166,8 +167,9 @@ def main() -> None:
     bin_dir = tree / "usr" / "games"
     app_dir = tree / "usr" / "share" / "applications"
     icon_dir = tree / "usr" / "share" / "icons" / "hicolor" / "scalable" / "apps"
+    icon_png_dir = tree / "usr" / "share" / "icons" / "hicolor" / "256x256" / "apps"
     doc_dir = tree / "usr" / "share" / "doc" / PKG
-    for directory in (bin_dir, app_dir, icon_dir, doc_dir):
+    for directory in (bin_dir, app_dir, icon_dir, icon_png_dir, doc_dir):
         directory.mkdir(parents=True, exist_ok=True)
 
     (bin_dir / "trix").write_bytes(BINARY.read_bytes())
@@ -176,6 +178,9 @@ def main() -> None:
     set_mode(app_dir / "trix.desktop", 0o644)
     (icon_dir / "trix.svg").write_bytes(ICON.read_bytes())
     set_mode(icon_dir / "trix.svg", 0o644)
+    if ICON_PNG.is_file():
+        (icon_png_dir / "trix.png").write_bytes(ICON_PNG.read_bytes())
+        set_mode(icon_png_dir / "trix.png", 0o644)
 
     if README.is_file():
         (doc_dir / "README.md").write_bytes(README.read_bytes())

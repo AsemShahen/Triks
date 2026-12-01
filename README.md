@@ -24,7 +24,7 @@
 ### حزمة `.deb` (كوبنتو / أوبنتو / دبيان)
 
 ```bash
-sudo apt install ./trix_1.1.0_amd64.deb
+sudo apt install ./trix_1.1.1_amd64.deb
 ```
 
 ثم ابحث عن **«تريكس»** في قائمة التطبيقات، أو شغّل:
@@ -42,14 +42,14 @@ sudo apt remove trix
 ### نسخة AppImage محمولة
 
 ```bash
-chmod +x Trix-1.1.0-x86_64.AppImage
-./Trix-1.1.0-x86_64.AppImage
+chmod +x Trix-1.1.1-x86_64.AppImage
+./Trix-1.1.1-x86_64.AppImage
 ```
 
 تعمل على معظم توزيعات لينكس دون تثبيت. إذا لم تتوفر FUSE:
 
 ```bash
-APPIMAGE_EXTRACT_AND_RUN=1 ./Trix-1.1.0-x86_64.AppImage
+APPIMAGE_EXTRACT_AND_RUN=1 ./Trix-1.1.1-x86_64.AppImage
 ```
 
 بعد التثبيت لا تحتاج اللعبة إلى أي اتصال بالإنترنت.
@@ -89,16 +89,16 @@ GODOT=~/Downloads/Godot_v4.7.2-stable_linux.x86_64 ./packaging/export.sh
 
 ```bash
 # حزمة .deb
-VERSION=1.1.0 python3 packaging/deb.py
+VERSION=1.1.1 python3 packaging/deb.py
 
 # نسخة AppImage (تحتاج appimagetool)
-APPIMAGETOOL=/path/to/squashfs-root/AppRun VERSION=1.1.0 ./packaging/appimage.sh
+APPIMAGETOOL=/path/to/squashfs-root/AppRun VERSION=1.1.1 ./packaging/appimage.sh
 ```
 
 ستجد النواتج في `dist/`:
 
-- `trix_1.1.0_amd64.deb`
-- `Trix-1.1.0-x86_64.AppImage`
+- `trix_1.1.1_amd64.deb`
+- `Trix-1.1.1-x86_64.AppImage`
 
 4. أو ثبّت في مجلد المستخدم فقط (بدون صلاحيات مدير):
 

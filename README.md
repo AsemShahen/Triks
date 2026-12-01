@@ -1,64 +1,66 @@
-# تريكس — لعبة ورق أوفلاين لكوبنتو
+# Trix — Offline Card Game for Linux
 
-لعبة **تريكس** (Trix) كاملة تعمل كبرنامج سطح مكتب عادي على لينكس، **بدون متصفح وبدون إنترنت**.
-مبنية بـ **Godot 4** وتُصدَّر كملف تنفيذي واحد.
+**English** | [العربية](README.ar.md)
+
+A complete **Trix** card game that runs as a native Linux desktop application — **no browser, no Electron, no internet**.
+Built with **Godot 4** and shipped as a single self-contained executable.
 
 [![CI](https://github.com/AsemShahen/Triks/actions/workflows/ci.yml/badge.svg)](https://github.com/AsemShahen/Triks/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/AsemShahen/Triks)](https://github.com/AsemShahen/Triks/releases)
 
-- ٤ لاعبين، ٥٢ ورقة، ١٣ ورقة لكل لاعب.
-- ٥ طلبات: **شيخ الكبة، بنات، ديناري، لطوش، تركس**.
-- ٤ ممالك = ٢٠ جولة، ومجموع النقاط صفر (ما عدا عقوبة التدبيل الإضافية).
-- وضعان: **ضد الكمبيوتر** (٣ بوتات) أو **لعب محلي** (٤ لاعبين على نفس الجهاز).
-- واجهة ثنائية اللغة: **الإنجليزية (الافتراضية)** والعربية RTL، مع تبديل فوري من الإعدادات أو زر اللغة في القائمة.
-- كروت مرسومة برمجياً (حادة على أي دقة).
-- عرض أوراق تركس بأعمدة رأسية، من الآص في الأعلى نزولاً إلى الـ 2.
-- تأكيد قبل إغلاق اللعبة (نعم / لا).
+- 4 players, 52 cards, 13 cards each.
+- 5 contracts: **King of Hearts, Queens, Diamonds, Eltoosh, Trix**.
+- 4 kingdoms = 20 deals; the five contracts of each kingdom sum to zero (apart from the extra doubling penalty).
+- Two modes: **against the computer** (3 bots) or **local hot-seat** (4 players on one machine).
+- Bilingual UI: **English (default)** and Arabic with full RTL support, switchable instantly from Settings or the language button on the main menu.
+- Cards drawn entirely in code, so they stay sharp at any resolution.
+- Trix cards shown in vertical suit columns, from the Ace at the top down to the 2.
+- Confirmation before closing the game (Yes / No).
 
 ---
 
-## التثبيت السريع
+## Quick install
 
-حمّل أحدث إصدار من صفحة **[Releases](https://github.com/AsemShahen/Triks/releases)**.
+Download the latest release from the **[Releases](https://github.com/AsemShahen/Triks/releases)** page.
 
-### حزمة `.deb` (كوبنتو / أوبنتو / دبيان)
+### `.deb` package (Kubuntu / Ubuntu / Debian)
 
 ```bash
 sudo apt install ./trix_1.1.1_amd64.deb
 ```
 
-ثم ابحث عن **«تريكس»** في قائمة التطبيقات، أو شغّل:
+Then look for **Trix** in your application menu, or run:
 
 ```bash
 trix
 ```
 
-الإزالة:
+To remove it:
 
 ```bash
 sudo apt remove trix
 ```
 
-### نسخة AppImage محمولة
+### Portable AppImage
 
 ```bash
 chmod +x Trix-1.1.1-x86_64.AppImage
 ./Trix-1.1.1-x86_64.AppImage
 ```
 
-تعمل على معظم توزيعات لينكس دون تثبيت. إذا لم تتوفر FUSE:
+It runs on most Linux distributions without installation. If FUSE is unavailable:
 
 ```bash
 APPIMAGE_EXTRACT_AND_RUN=1 ./Trix-1.1.1-x86_64.AppImage
 ```
 
-بعد التثبيت لا تحتاج اللعبة إلى أي اتصال بالإنترنت.
+Once installed, the game never needs an internet connection.
 
 ---
 
-## التشغيل من المصدر
+## Run from source
 
-تحتاج **Godot 4.7.2 (النسخة العادية، ليست .NET)**. لا تحتاج أي مكتبات إضافية.
+You need **Godot 4.7.2 (the standard build, not .NET)**. No extra libraries are required.
 
 ```bash
 cd ~/Downloads
@@ -66,49 +68,49 @@ wget https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v
 unzip Godot_v4.7.2-stable_linux.x86_64.zip
 chmod +x Godot_v4.7.2-stable_linux.x86_64
 
-# تشغيل اللعبة مباشرة
+# Run the game directly
 ./Godot_v4.7.2-stable_linux.x86_64 --path ~/Documents/Triks
 ```
 
-أو افتح Godot، اختر **Import**، واختر ملف `project.godot`، ثم `F5`.
+Alternatively, open Godot, choose **Import**, select `project.godot`, and press `F5`.
 
 ---
 
-## بناء الملفات التنفيذية والحزم
+## Build the executable and packages
 
-1. من محرّر Godot: **Editor → Manage Export Templates → Download and Install**
-   (مرة واحدة فقط، تحتاج إنترنت أثناء التحميل).
-2. صدّر الملف التنفيذي:
+1. In the Godot editor: **Editor → Manage Export Templates → Download and Install**
+   (one time only; needs internet while downloading).
+2. Export the executable:
 
 ```bash
 cd ~/Documents/Triks
 GODOT=~/Downloads/Godot_v4.7.2-stable_linux.x86_64 ./packaging/export.sh
 ```
 
-3. ابنِ الحزم:
+3. Build the packages:
 
 ```bash
-# حزمة .deb
+# .deb package
 VERSION=1.1.1 python3 packaging/deb.py
 
-# نسخة AppImage (تحتاج appimagetool)
+# AppImage (requires appimagetool)
 APPIMAGETOOL=/path/to/squashfs-root/AppRun VERSION=1.1.1 ./packaging/appimage.sh
 ```
 
-ستجد النواتج في `dist/`:
+The outputs land in `dist/`:
 
 - `trix_1.1.1_amd64.deb`
 - `Trix-1.1.1-x86_64.AppImage`
 
-4. أو ثبّت في مجلد المستخدم فقط (بدون صلاحيات مدير):
+4. Or install into your home directory only (no administrator rights):
 
 ```bash
 ./packaging/install.sh
 ```
 
-سيُثبَّت في `~/.local/bin/trix/` مع أيقونة وملف `.desktop`، ويظهر باسم **تريكس** في قائمة KDE.
+This installs to `~/.local/bin/trix/` with an icon and a `.desktop` file, so the game appears as **Trix** in the KDE menu.
 
-للإزالة:
+To remove it:
 
 ```bash
 ./packaging/uninstall.sh
@@ -116,115 +118,115 @@ APPIMAGETOOL=/path/to/squashfs-root/AppRun VERSION=1.1.1 ./packaging/appimage.sh
 
 ---
 
-## التحكم
+## Controls
 
-| الإجراء | الطريقة |
+| Action | How |
 |---|---|
-| لعب ورقة | انقر عليها (الورقات المتاحة فقط تُضاء) |
-| القائمة | زر «القائمة» أعلى اليسار أو `Esc` |
-| بدء لعبة | من القائمة الرئيسية |
-| إغلاق اللعبة | زر إغلاق النافذة أو «خروج»، ثم اختر «نعم» |
-| تبديل اللغة | زر اللغة في القائمة الرئيسية، أو الإعدادات ← اللغة |
+| Play a card | Click it (only legal cards are highlighted) |
+| Menu | The **Menu** button in the top bar, or `Esc` |
+| Start a game | From the main menu |
+| Close the game | The window close button or **Quit**, then choose **Yes** |
+| Switch language | The language button on the main menu, or Settings → Language |
 
 ---
 
-## القوانين المطبَّقة
+## Rules implemented
 
-النسخة الشائعة (جواكر / Pagat):
+The widely played version (Jawaker / Pagat):
 
-| الطلب | الهدف | النقاط |
+| Contract | Goal | Score |
 |---|---|---|
-| **شيخ الكبة** | تجنّب أخذ K♥ | −٧٥ لمن يأخذها |
-| **بنات** | تجنّب أخذ أي Q | −٢٥ لكل بنت |
-| **ديناري** | تجنّب أخذ ♦ | −١٠ لكل ورقة ديناري |
-| **لطوش** | تجنّب أخذ أي أكلة | −١٥ لكل أكلة |
-| **تركس** | التخلّص من الأوراق أولاً | +٢٠٠ / +١٥٠ / +١٠٠ / +٥٠ |
+| **King of Hearts** | Avoid taking K♥ | −75 to whoever takes it |
+| **Queens** | Avoid taking any Q | −25 per queen |
+| **Diamonds** | Avoid taking ♦ | −10 per diamond |
+| **Eltoosh** | Avoid taking any trick | −15 per trick |
+| **Trix** | Get rid of your cards first | +200 / +150 / +100 / +50 |
 
-تفاصيل إضافية مطبَّقة:
+Additional details implemented:
 
-- **المملكة**: صاحب ورقة ٧♥ في أول توزيع يختار أول طلب، ثم يختار بقية الطلبات الخمسة بترتيبه، ثم تنتقل المملكة للاعب التالي.
-- **التدبيل**: في شيخ الكبة والبنات يمكن كشف الورقة قبل أول أكلة؛ من يأخذها يخسر ضعف النقاط ويكسب المُدبِّل قيمة الورقة.
-- **منع البدء بالكبة** في شيخ الكبة ما دام اللاعب يملك لوناً آخر (قابل للإيقاف من الإعدادات).
-- **تركس**: تبدأ المجموعات بالـ J وتمتد نحو A و 2؛ من لا يملك ورقة مناسبة يمرّر (باس).
-- **إلزام اتباع اللون** في الطلبات الأربعة الأولى.
+- **Kingdom**: the holder of 7♥ in the first deal becomes the kingdom owner and chooses all five contracts of that kingdom, one per deal; the kingdom then passes to the next player.
+- **Doubling**: in King of Hearts and Queens, a card may be exposed before the first trick. Whoever takes it loses double, and the doubler gains its value.
+- **No leading hearts** in King of Hearts while the player still holds another suit (can be disabled in Settings).
+- **Trix**: groups start at the J and extend towards the A and the 2; a player with no matching card passes.
+- **Following suit is mandatory** in the four trick contracts.
 
-كل هذه القيم في مكان واحد: `core/trix_rules.gd`.
+All of these values live in one place: `core/trix_rules.gd`.
 
 ---
 
-## بنية المشروع
+## Project layout
 
 ```
-core/                   منطق اللعبة الصرف (بدون أي واجهة)
-  trix_cards.gd           تمثيل الورقة والألوان والرتب
-  trix_rules.gd           القوانين والنقاط والإعدادات
-  trix_deal.gd            محرّك الجولة الواحدة (الطلبات الخمسة)
-  trix_session.gd         الممالك والجولات العشرون والنقاط التراكمية
+core/                   Pure game logic (no UI)
+  trix_cards.gd           Card, suit and rank model
+  trix_rules.gd           Rules, scoring and settings
+  trix_deal.gd            One-deal engine (the five contracts)
+  trix_session.gd         Kingdoms, the 20 deals and running scores
 ai/
-  trix_bot.gd             البوتات: اختيار الطلب، لعب الورقة، التدبيل
+  trix_bot.gd             Bots: contract choice, card play, doubling
 ui/
-  main.tscn / main.gd     الشاشات وحلقة الأدوار
-  card_view.gd            رسم الكرت بالكود
-  i18n.gd                 نصوص اللعبة بالإنجليزية والعربية
-  ui_kit.gd               الألوان والأزرار
-  table_background.gd     خلفية الطاولة
+  main.tscn / main.gd     Screens and the turn loop
+  card_view.gd            Card drawing in code
+  i18n.gd                 English and Arabic game text
+  ui_kit.gd               Colours and widget builders
+  table_background.gd     Table background
 tests/
-  run_tests.gd            اختبارات المحرّك (تعمل بدون واجهة)
-  ui_smoke.gd             اختبار تدفّق الواجهة الكامل
-  layout_check.gd         التحقق من عدم تداخل الكروت مع اللوحات
+  run_tests.gd            Engine tests (headless)
+  ui_smoke.gd             Full UI flow test
+  layout_check.gd         Ensures cards never overlap the seat panels
 packaging/
-  export.sh               بناء الملف التنفيذي
-  deb.py                  بناء حزمة .deb
-  appimage.sh             بناء نسخة AppImage
-  install.sh              التثبيت في مجلد المستخدم
-  uninstall.sh            إزالة تثبيت المستخدم
+  export.sh               Build the executable
+  deb.py                  Build the .deb package
+  appimage.sh             Build the AppImage
+  install.sh              Install into the user's home directory
+  uninstall.sh            Remove the per-user installation
 .github/workflows/
-  ci.yml                  تشغيل الاختبارات عند كل دفعة
-  release.yml             بناء الحزم ونشرها عند إنشاء وسم v*
+  ci.yml                  Run the tests on every push
+  release.yml             Build and publish packages on v* tags
 ```
 
 ---
 
-## الاختبارات
+## Tests
 
 ```bash
 GODOT=~/Downloads/Godot_v4.7.2-stable_linux.x86_64 ./tests/run_tests.sh
 ```
 
-تغطّي: ترميز الكروت، الفائز بالأكلة، نقاط كل طلب، التدبيل بكل حالاته، منع البدء بالكبة،
-إلزام اتباع اللون، قوانين تركس ونقاطه، تدفّق الممالك، ومجموع الصفر في لعبة كاملة،
-والترجمة الإنجليزية/العربية (بما فيها أن الإنجليزية هي الافتراضية)،
-إضافة إلى اختبار الواجهة وسلامة التخطيط عند أحجام نوافذ مختلفة (لا تتداخل الكروت مع اللوحات).
+They cover card encoding, trick winner, scoring for every contract, doubling in all its cases,
+the hearts-lead restriction, following suit, Trix legality and scoring, kingdom flow, the zero-sum
+result of a full game, and English/Arabic localisation (including English being the default),
+plus a full UI flow test and layout checks at several window sizes (cards never overlap the panels).
 
 ---
 
-## الإصدارات التلقائية
+## Automatic releases
 
-عند دفع وسم يبدأ بـ `v` (مثل `v1.0.0`):
+Pushing a tag starting with `v` (for example `v1.1.1`):
 
-1. يشغّل GitHub Actions الاختبارات كاملة.
-2. يصدّر ملف لينكس التنفيذي.
-3. يبني `trix_<version>_amd64.deb` و`Trix-<version>-x86_64.AppImage`.
-4. ينشئ Release ويُرفق الملفين به تلقائياً.
+1. GitHub Actions runs the full test suite.
+2. It exports the Linux executable.
+3. It builds `trix_<version>_amd64.deb` and `Trix-<version>-x86_64.AppImage`.
+4. It creates a GitHub Release and attaches both files automatically.
 
 ```bash
-git tag v1.0.0
-git push origin v1.0.0
+git tag v1.1.1
+git push origin v1.1.1
 ```
 
-يمكن أيضاً تشغيل البناء يدوياً من تبويب **Actions → Release → Run workflow**.
+You can also start the build manually from **Actions → Release → Run workflow**.
 
 ---
 
-## تخصيص اللعبة
+## Customising the game
 
-- **تغيير النقاط أو القوانين**: `core/trix_rules.gd`.
-- **تقوية البوت**: `ai/trix_bot.gd` — الدوال `_choose_trick_card` و `_choose_trix_card`.
-- **إضافة صوت/حركات**: من `ui/main.gd` (نقطة البداية `_run_turns`).
-- **إضافة لعب شبكي لاحقاً**: المحرّك في `core/` لا يعرف شيئاً عن الواجهة، لذا يمكن إعادة استخدامه كما هو.
+- **Change scoring or rules**: `core/trix_rules.gd`.
+- **Strengthen the bot**: `ai/trix_bot.gd` — `_choose_trick_card` and `_choose_trix_card`.
+- **Add sound or animations**: `ui/main.gd` (start at `_run_turns`).
+- **Add network play later**: the engine in `core/` knows nothing about the UI, so it can be reused as-is.
 
 ---
 
-## الترخيص
+## License
 
-هذا المشروع تحت رخصة **MIT** — راجع ملف [LICENSE](LICENSE).
+This project is released under the **MIT License** — see [LICENSE](LICENSE).

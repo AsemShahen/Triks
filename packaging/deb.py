@@ -25,6 +25,7 @@ BINARY = ROOT / "build" / "Trix.x86_64"
 ICON = ROOT / "assets" / "icon.svg"
 ICON_PNG = ROOT / "assets" / "icon.png"
 README = ROOT / "README.md"
+README_AR = ROOT / "README.ar.md"
 DIST = ROOT / "dist"
 
 PKG = "trix"
@@ -185,6 +186,9 @@ def main() -> None:
     if README.is_file():
         (doc_dir / "README.md").write_bytes(README.read_bytes())
         set_mode(doc_dir / "README.md", 0o644)
+    if README_AR.is_file():
+        (doc_dir / "README.ar.md").write_bytes(README_AR.read_bytes())
+        set_mode(doc_dir / "README.ar.md", 0o644)
     (doc_dir / "copyright").write_text(COPYRIGHT, encoding="utf-8")
     set_mode(doc_dir / "copyright", 0o644)
 

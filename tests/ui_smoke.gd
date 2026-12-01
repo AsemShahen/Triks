@@ -24,6 +24,46 @@ func _initialize() -> void:
 	await process_frame
 	print("- main scene ready")
 
+	# English is the default; both languages must render and retitle the window.
+	if I18n.DEFAULT_LANGUAGE != I18n.EN:
+		_fail("English must be the default language")
+	I18n.set_language(I18n.EN)
+	main._show_menu()
+	await process_frame
+	if main.get_window() != null and main.get_window().title != "Trix":
+		_fail("English window title was not applied")
+	elif not _collect_text(main.menu_root).contains("New game vs computer"):
+		_fail("English menu was not rendered")
+	else:
+		print("- English menu rendered (default)")
+
+	I18n.set_language(I18n.AR)
+	main._show_menu()
+	await process_frame
+	if main.get_window() != null and main.get_window().title != "تريكس":
+		_fail("Arabic window title was not applied")
+	elif not _collect_text(main.menu_root).contains("لعبة جديدة ضد الكمبيوتر"):
+		_fail("Arabic menu was not rendered")
+	else:
+		print("- Arabic menu rendered")
+
+	I18n.set_language(I18n.EN)
+	main._show_menu()
+	await process_frame
+	if I18n.card_name(TrixCards.king_of_hearts()) != "K of Hearts":
+		_fail("English card names are wrong")
+
+	# The settings screen must expose the language choice.
+	main._show_settings()
+	await process_frame
+	var settings_text := _collect_text(main.overlay_layer)
+	if not settings_text.contains("Language") or not settings_text.contains("Kingdoms"):
+		_fail("settings screen is missing the language/kingdom controls")
+	else:
+		print("- settings screen shows the language selector")
+	main._close_overlay()
+	await process_frame
+
 	if main.overlay_layer == null:
 		_fail("main._ready did not initialise the overlay layer")
 		quit(1)
@@ -180,6 +220,15 @@ func _overlay_card_count(node: Node) -> int:
 			total += 1
 		total += _overlay_card_count(child)
 	return total
+
+
+func _collect_text(node: Node) -> String:
+	var text := ""
+	if node is Label or node is Button:
+		text += node.text + "\n"
+	for child in node.get_children():
+		text += _collect_text(child)
+	return text
 
 
 func _fail(message: String) -> void:

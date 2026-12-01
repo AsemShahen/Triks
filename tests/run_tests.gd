@@ -27,6 +27,7 @@ func _initialize() -> void:
 	test_session_flow()
 	test_bot_returns_legal_cards()
 	test_full_game_zero_sum()
+	test_i18n()
 	print("")
 	if failures == 0:
 		print("ALL %d CHECKS PASSED" % checks)
@@ -459,3 +460,23 @@ func test_full_game_zero_sum() -> void:
 		check(session.is_game_over(), "game over after four kingdoms")
 		var total: int = session.scores[0] + session.scores[1] + session.scores[2] + session.scores[3]
 		check_eq(total, 0, "final scores always sum to zero")
+
+
+func test_i18n() -> void:
+	print("- localisation")
+	check_eq(I18n.DEFAULT_LANGUAGE, I18n.EN, "English is the default language")
+
+	I18n.set_language(I18n.EN)
+	check(not I18n.is_rtl(), "English is left-to-right")
+	check_eq(I18n.contract_name(R.Contract.KING_OF_HEARTS), "King of Hearts", "contract name in English")
+	check_eq(I18n.contract_description(R.Contract.TRIX), "Get rid of your cards first", "contract description in English")
+	check_eq(I18n.card_name(C.king_of_hearts()), "K of Hearts", "card name in English")
+	check_eq(I18n.f("round_info", [3, 20, 2, 4]), "Round 3 / 20   •   Kingdom 2 / 4", "formatted English text")
+
+	I18n.set_language(I18n.AR)
+	check(I18n.is_rtl(), "Arabic is right-to-left")
+	check_eq(I18n.contract_name(R.Contract.KING_OF_HEARTS), "شيخ الكبة", "contract name in Arabic")
+	check_eq(I18n.card_name(C.king_of_hearts()), "K كبة", "card name in Arabic")
+	check_eq(I18n.t("yes"), "نعم", "Arabic UI text")
+
+	I18n.set_language(I18n.EN)

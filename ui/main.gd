@@ -87,6 +87,7 @@ func _show_menu() -> void:
 	game_token += 1
 	session = null
 	ui_busy = false
+	_apply_language()
 	_close_overlay()
 	if table_root != null:
 		table_root.queue_free()
@@ -117,30 +118,34 @@ func _build_menu() -> void:
 	box.custom_minimum_size = Vector2(430, 0)
 	center.add_child(box)
 
-	box.add_child(UiKit.title("تريكس", 96))
-	box.add_child(UiKit.label("لعبة الورق الشعبية — ٤ ممالك، ٥ طلبات", 18, UiKit.MUTED))
+	box.add_child(UiKit.title(I18n.t("app_name"), 96))
+	box.add_child(UiKit.label(I18n.t("subtitle"), 18, UiKit.MUTED))
 
 	var spacer := Control.new()
 	spacer.custom_minimum_size = Vector2(0, 20)
 	box.add_child(spacer)
 
-	var b1 := UiKit.button("لعبة جديدة ضد الكمبيوتر", true)
+	var b1 := UiKit.button(I18n.t("new_vs_ai"), true)
 	b1.pressed.connect(_start_game.bind(Mode.VS_AI))
 	box.add_child(b1)
 
-	var b2 := UiKit.button("لعبة محلية — ٤ لاعبين")
+	var b2 := UiKit.button(I18n.t("new_local"))
 	b2.pressed.connect(_start_game.bind(Mode.HOTSEAT))
 	box.add_child(b2)
 
-	var b3 := UiKit.button("الإعدادات")
+	var b3 := UiKit.button(I18n.t("settings"))
 	b3.pressed.connect(_show_settings)
 	box.add_child(b3)
 
-	var b4 := UiKit.button("خروج")
+	var lang := UiKit.button(I18n.t("language_switch"))
+	lang.pressed.connect(_toggle_language)
+	box.add_child(lang)
+
+	var b4 := UiKit.button(I18n.t("quit"))
 	b4.pressed.connect(_confirm_quit)
 	box.add_child(b4)
 
-	var foot := UiKit.label("يعمل بدون إنترنت — Godot 4", 13, Color(UiKit.MUTED, 0.7))
+	var foot := UiKit.label(I18n.t("footer"), 13, Color(UiKit.MUTED, 0.7))
 	foot.custom_minimum_size = Vector2(0, 26)
 	box.add_child(foot)
 
@@ -182,7 +187,7 @@ func _begin_choose() -> void:
 		_show_contract_chooser()
 		return
 
-	status_label.text = "%s يختار الطلب..." % _seat_name(session.kingdom_owner)
+	status_label.text = I18n.f("choosing_contract", [_seat_name(session.kingdom_owner)])
 	await get_tree().create_timer(choose_delay).timeout
 	if token != game_token or session == null:
 		return
@@ -201,7 +206,7 @@ func _on_contract_chosen(contract: int) -> void:
 	if not session.choose_contract(contract):
 		return
 	_refresh_table()
-	_banner(R.name_ar(contract))
+	_banner(I18n.contract_name(contract))
 	_handle_doubling()
 
 
@@ -229,8 +234,8 @@ func _build_table() -> void:
 	hand_layer.set_anchors_preset(Control.PRESET_FULL_RECT)
 	table_root.add_child(hand_layer)
 
-	# Top bar. The contract title sits at the far right (Arabic reading order),
-	# the menu button at the far left.
+	# Top bar: the contract title sits at the far end, the menu button at the
+	# start of the reading direction.
 	var top := HBoxContainer.new()
 	top.set_anchors_preset(Control.PRESET_TOP_WIDE)
 	top.offset_left = 24
@@ -240,7 +245,7 @@ func _build_table() -> void:
 	top.add_theme_constant_override("separation", 18)
 	table_root.add_child(top)
 
-	var menu_button := UiKit.button("القائمة", false, 16)
+	var menu_button := UiKit.button(I18n.t("menu"), false, 16)
 	menu_button.custom_minimum_size = Vector2(110, 40)
 	menu_button.pressed.connect(_confirm_menu)
 	top.add_child(menu_button)
@@ -273,10 +278,10 @@ func _build_table() -> void:
 
 		var row := HBoxContainer.new()
 		var name_label := UiKit.label("", 16)
-		name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		name_label.horizontal_alignment = _text_start()
 		name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var score_label := UiKit.label("0", 26, UiKit.GOLD)
-		score_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		score_label.horizontal_alignment = _text_end()
 		score_label.custom_minimum_size = Vector2(72, 0)
 		row.add_child(name_label)
 		row.add_child(score_label)
@@ -331,10 +336,10 @@ func _refresh_table() -> void:
 		return
 	var deal := session.current_deal
 
-	contract_label.text = R.name_ar(deal.contract) if deal != null else "—"
-	info_label.text = "الجولة %d / %d   •   المملكة %d / %d" % [
+	contract_label.text = I18n.contract_name(deal.contract) if deal != null else "—"
+	info_label.text = I18n.f("round_info", [
 		session.deal_number(), session.total_deals, session.kingdom_number(), rules.kingdoms
-	]
+	])
 
 	for p in range(4):
 		seat_names[p].text = _seat_name(p)
@@ -553,21 +558,21 @@ func _penalty_summary(deal: TrixDeal, p: int) -> String:
 	var text := ""
 	match deal.contract:
 		R.Contract.KING_OF_HEARTS:
-			text = "أخذ ملك الكبة!" if deal.collected[p].has(C.king_of_hearts()) else ""
+			text = I18n.t("took_king") if deal.collected[p].has(C.king_of_hearts()) else ""
 		R.Contract.QUEENS:
 			var queens: int = deal.collected[p].size()
-			text = "بنات: %d" % queens if queens > 0 else ""
+			text = I18n.f("queens_n", [queens]) if queens > 0 else ""
 		R.Contract.DIAMONDS:
 			var diamonds: int = deal.collected[p].size()
-			text = "ديناري: %d" % diamonds if diamonds > 0 else ""
+			text = I18n.f("diamonds_n", [diamonds]) if diamonds > 0 else ""
 		R.Contract.ELTOOSH:
-			text = "أكلات: %d" % deal.tricks_won[p]
+			text = I18n.f("tricks_n", [deal.tricks_won[p]])
 		R.Contract.TRIX:
-			text = "أوراق: %d" % deal.hands[p].size()
+			text = I18n.f("cards_n", [deal.hands[p].size()])
 
 	for card in deal.doubled_by:
 		if deal.doubled_by[card] == p and deal.hands[p].has(card):
-			text = "مضاعف • " + text if text != "" else "مضاعف"
+			text = I18n.f("doubled_prefix", [text]) if text != "" else I18n.t("doubled")
 			break
 	return text
 
@@ -610,7 +615,7 @@ func _run_turns() -> void:
 		var p := deal.turn
 
 		if deal.can_pass(p):
-			status_label.text = "%s — لا توجد ورقة مناسبة" % _seat_name(p)
+			status_label.text = I18n.f("no_card", [_seat_name(p)])
 			await get_tree().create_timer(pass_delay).timeout
 			if token != game_token:
 				ui_busy = false
@@ -621,14 +626,14 @@ func _run_turns() -> void:
 
 		if _is_human(p):
 			if mode == Mode.VS_AI:
-				status_label.text = "دورك — اختر ورقة"
+				status_label.text = I18n.t("your_turn")
 			else:
-				status_label.text = "دور %s — اختر ورقة" % _seat_name(p)
+				status_label.text = I18n.f("player_turn", [_seat_name(p)])
 			ui_busy = false
 			_refresh_table()
 			return
 
-		status_label.text = "%s يفكّر..." % _seat_name(p)
+		status_label.text = I18n.f("thinking", [_seat_name(p)])
 		await get_tree().create_timer(ai_delay).timeout
 		if token != game_token:
 			ui_busy = false
@@ -661,11 +666,15 @@ func _show_contract_chooser() -> void:
 	vb.add_theme_constant_override("separation", 9)
 	panel.add_child(vb)
 
-	vb.add_child(UiKit.label("اختر الطلب", 30, UiKit.GOLD))
-	vb.add_child(UiKit.label("%s — المملكة %d" % [_seat_name(session.kingdom_owner), session.kingdom_number()], 15, UiKit.MUTED))
+	vb.add_child(UiKit.label(I18n.t("choose_contract"), 30, UiKit.GOLD))
+	vb.add_child(UiKit.label(I18n.f("kingdom_n", [_seat_name(session.kingdom_owner), session.kingdom_number()]), 15, UiKit.MUTED))
 
 	for contract in session.available_contracts():
-		var b := UiKit.button("%s — %s" % [R.name_ar(contract), R.description_ar(contract)], false, 17)
+		var b := UiKit.button(
+			"%s — %s" % [I18n.contract_name(contract), I18n.contract_description(contract)],
+			false,
+			17
+		)
 		b.pressed.connect(_on_contract_chosen.bind(contract))
 		vb.add_child(b)
 
@@ -719,15 +728,15 @@ func _show_doubling_dialog(seat: int, options: Array[int]) -> void:
 	vb.add_theme_constant_override("separation", 9)
 	panel.add_child(vb)
 
-	vb.add_child(UiKit.label("التدبيل — %s" % _seat_name(seat), 30, UiKit.GOLD))
-	vb.add_child(UiKit.label("يمكنك كشف ورقة قبل البدء لمضاعفة عقوبتها:\nمن يأخذها يخسر ضعف النقاط، وأنت تكسب قيمتها.", 15, UiKit.MUTED))
+	vb.add_child(UiKit.label(I18n.f("doubling_title", [_seat_name(seat)]), 30, UiKit.GOLD))
+	vb.add_child(UiKit.label(I18n.t("doubling_help"), 15, UiKit.MUTED))
 
 	for card in options:
-		var b := UiKit.button("دبّل %s" % C.name_ar(card), false, 17)
+		var b := UiKit.button(I18n.f("double_card", [I18n.card_name(card)]), false, 17)
 		b.pressed.connect(_on_double_pressed.bind(seat, card))
 		vb.add_child(b)
 
-	var skip := UiKit.button("بدون تدبيل", true)
+	var skip := UiKit.button(I18n.t("no_doubling"), true)
 	skip.pressed.connect(_skip_doubling)
 	vb.add_child(skip)
 
@@ -777,15 +786,15 @@ func _show_deal_summary() -> void:
 	vb.add_theme_constant_override("separation", 7)
 	panel.add_child(vb)
 
-	vb.add_child(UiKit.label("انتهت جولة " + R.name_ar(deal.contract), 28, UiKit.GOLD))
+	vb.add_child(UiKit.label(I18n.f("round_finished", [I18n.contract_name(deal.contract)]), 28, UiKit.GOLD))
 
 	var header := HBoxContainer.new()
-	var h1 := UiKit.label("اللاعب", 14, UiKit.MUTED)
+	var h1 := UiKit.label(I18n.t("header_player"), 14, UiKit.MUTED)
 	h1.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	h1.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	var h2 := UiKit.label("الجولة", 14, UiKit.MUTED)
+	h1.horizontal_alignment = _text_start()
+	var h2 := UiKit.label(I18n.t("header_round"), 14, UiKit.MUTED)
 	h2.custom_minimum_size = Vector2(90, 0)
-	var h3 := UiKit.label("المجموع", 14, UiKit.MUTED)
+	var h3 := UiKit.label(I18n.t("header_total"), 14, UiKit.MUTED)
 	h3.custom_minimum_size = Vector2(90, 0)
 	header.add_child(h1)
 	header.add_child(h2)
@@ -798,7 +807,7 @@ func _show_deal_summary() -> void:
 		var row := HBoxContainer.new()
 		var name_label := UiKit.label(_seat_name(p), 18)
 		name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		name_label.horizontal_alignment = _text_start()
 		var delta_color := UiKit.MUTED
 		if delta > 0:
 			delta_color = UiKit.GOLD
@@ -817,7 +826,7 @@ func _show_deal_summary() -> void:
 	gap.custom_minimum_size = Vector2(0, 8)
 	vb.add_child(gap)
 
-	var btn := UiKit.button("متابعة", true)
+	var btn := UiKit.button(I18n.t("continue"), true)
 	btn.pressed.connect(_continue_after_deal)
 	vb.add_child(btn)
 
@@ -848,7 +857,7 @@ func _show_results() -> void:
 	vb.add_theme_constant_override("separation", 10)
 	panel.add_child(vb)
 
-	vb.add_child(UiKit.title("النتائج النهائية", 40))
+	vb.add_child(UiKit.title(I18n.t("final_results"), 40))
 
 	var ranking := session.ranking()
 	for i in range(4):
@@ -858,7 +867,7 @@ func _show_results() -> void:
 		rank_label.custom_minimum_size = Vector2(34, 0)
 		var name_label := UiKit.label(_seat_name(p), 20)
 		name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		name_label.horizontal_alignment = _text_start()
 		var color := UiKit.GOLD if i == 0 else UiKit.CREAM
 		var score_label := UiKit.label(_fmt_score(session.scores[p]), 22, color)
 		score_label.custom_minimum_size = Vector2(100, 0)
@@ -871,11 +880,11 @@ func _show_results() -> void:
 	gap.custom_minimum_size = Vector2(0, 10)
 	vb.add_child(gap)
 
-	var again := UiKit.button("لعبة جديدة", true)
+	var again := UiKit.button(I18n.t("new_game"), true)
 	again.pressed.connect(_start_game.bind(mode))
 	vb.add_child(again)
 
-	var menu := UiKit.button("القائمة الرئيسية")
+	var menu := UiKit.button(I18n.t("main_menu"))
 	menu.pressed.connect(_show_menu)
 	vb.add_child(menu)
 
@@ -894,14 +903,14 @@ func _confirm_menu() -> void:
 	vb.add_theme_constant_override("separation", 12)
 	panel.add_child(vb)
 
-	vb.add_child(UiKit.label("العودة للقائمة الرئيسية؟", 24, UiKit.GOLD))
-	vb.add_child(UiKit.label("ستفقد تقدّم اللعبة الحالية.", 15, UiKit.MUTED))
+	vb.add_child(UiKit.label(I18n.t("back_to_menu_q"), 24, UiKit.GOLD))
+	vb.add_child(UiKit.label(I18n.t("lose_progress"), 15, UiKit.MUTED))
 
-	var yes := UiKit.button("نعم، عودة", true)
+	var yes := UiKit.button(I18n.t("yes_back"), true)
 	yes.pressed.connect(_show_menu)
 	vb.add_child(yes)
 
-	var no := UiKit.button("متابعة اللعب")
+	var no := UiKit.button(I18n.t("keep_playing"))
 	no.pressed.connect(_close_overlay)
 	vb.add_child(no)
 
@@ -927,16 +936,16 @@ func _confirm_quit() -> void:
 	vb.add_theme_constant_override("separation", 12)
 	panel.add_child(vb)
 
-	vb.add_child(UiKit.label("إغلاق اللعبة", 28, UiKit.GOLD))
-	vb.add_child(UiKit.label("هل أنت متأكد من إغلاق اللعبة؟", 18))
+	vb.add_child(UiKit.label(I18n.t("close_game"), 28, UiKit.GOLD))
+	vb.add_child(UiKit.label(I18n.t("quit_question"), 18))
 	if table_root != null:
-		vb.add_child(UiKit.label("ستفقد تقدّم اللعبة الحالية.", 15, UiKit.MUTED))
+		vb.add_child(UiKit.label(I18n.t("lose_progress"), 15, UiKit.MUTED))
 
-	var yes := UiKit.button("نعم", true)
+	var yes := UiKit.button(I18n.t("yes"), true)
 	yes.pressed.connect(func() -> void: get_tree().quit())
 	vb.add_child(yes)
 
-	var no := UiKit.button("لا")
+	var no := UiKit.button(I18n.t("no"))
 	no.pressed.connect(_close_quit_dialog)
 	vb.add_child(no)
 
@@ -963,45 +972,57 @@ func _show_settings() -> void:
 	vb.add_theme_constant_override("separation", 12)
 	panel.add_child(vb)
 
-	vb.add_child(UiKit.label("الإعدادات", 30, UiKit.GOLD))
+	vb.add_child(UiKit.label(I18n.t("settings_title"), 30, UiKit.GOLD))
+
+	var lang_row := HBoxContainer.new()
+	var lang_label := UiKit.label(I18n.t("language"), 18)
+	lang_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	lang_label.horizontal_alignment = _text_start()
+	var lang_option := OptionButton.new()
+	lang_option.text_direction = Control.TEXT_DIRECTION_AUTO
+	lang_option.add_item("English", 0)
+	lang_option.add_item("العربية", 1)
+	lang_option.select(0 if I18n.language == I18n.EN else 1)
+	lang_row.add_child(lang_label)
+	lang_row.add_child(lang_option)
+	vb.add_child(lang_row)
 
 	var row := HBoxContainer.new()
-	var label := UiKit.label("عدد الممالك", 18)
+	var label := UiKit.label(I18n.t("kingdoms"), 18)
 	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	label.horizontal_alignment = _text_start()
 	var option := OptionButton.new()
-	option.add_item("١ — ٥ جولات", 1)
-	option.add_item("٢ — ١٠ جولات", 2)
-	option.add_item("٣ — ١٥ جولة", 3)
-	option.add_item("٤ — ٢٠ جولة", 4)
+	for i in range(4):
+		option.add_item(I18n.t("kingdoms_%d" % (i + 1)), i + 1)
 	option.select(clampi(rules.kingdoms - 1, 0, 3))
 	row.add_child(label)
 	row.add_child(option)
 	vb.add_child(row)
 
 	var doubling := CheckBox.new()
-	doubling.text = "السماح بالتدبيل"
-	doubling.text_direction = Control.TEXT_DIRECTION_RTL
+	doubling.text = I18n.t("allow_doubling")
+	doubling.text_direction = Control.TEXT_DIRECTION_AUTO
 	doubling.button_pressed = rules.allow_doubling
 	vb.add_child(doubling)
 
 	var hearts := CheckBox.new()
-	hearts.text = "منع البدء بالكبة في شيخ الكبة"
-	hearts.text_direction = Control.TEXT_DIRECTION_RTL
+	hearts.text = I18n.t("hearts_restriction")
+	hearts.text_direction = Control.TEXT_DIRECTION_AUTO
 	hearts.button_pressed = rules.hearts_lead_restricted
 	vb.add_child(hearts)
 
-	var save := UiKit.button("حفظ", true)
+	var save := UiKit.button(I18n.t("save"), true)
 	save.pressed.connect(func() -> void:
+		I18n.set_language(I18n.LANGUAGES[lang_option.get_selected()])
 		rules.kingdoms = option.get_selected_id()
 		rules.allow_doubling = doubling.button_pressed
 		rules.hearts_lead_restricted = hearts.button_pressed
 		_save_settings()
-		_close_overlay()
+		_show_menu()
 	)
 	vb.add_child(save)
 
-	var back := UiKit.button("رجوع")
+	var back := UiKit.button(I18n.t("back"))
 	back.pressed.connect(_close_overlay)
 	vb.add_child(back)
 
@@ -1054,18 +1075,43 @@ func _is_human(p: int) -> bool:
 
 func _seat_name(p: int) -> String:
 	if mode == Mode.HOTSEAT:
-		return "اللاعب %d" % (p + 1)
+		return I18n.f("seat_player", [p + 1])
 	if p == 0:
-		return "أنت"
-	return "الكمبيوتر %d" % p
+		return I18n.t("seat_you")
+	return I18n.f("seat_computer", [p])
+
+
+## Alignment at the start of the reading direction (right in Arabic, left in
+## English). Used for names and other leading text.
+func _text_start() -> int:
+	return HORIZONTAL_ALIGNMENT_RIGHT if I18n.is_rtl() else HORIZONTAL_ALIGNMENT_LEFT
+
+
+## Alignment at the end of the reading direction, for scores and totals.
+func _text_end() -> int:
+	return HORIZONTAL_ALIGNMENT_LEFT if I18n.is_rtl() else HORIZONTAL_ALIGNMENT_RIGHT
+
+
+func _apply_language() -> void:
+	var window := get_window()
+	if window != null:
+		window.title = I18n.t("app_name")
+
+
+func _toggle_language() -> void:
+	I18n.set_language(I18n.AR if I18n.language == I18n.EN else I18n.EN)
+	_save_settings()
+	_show_menu()
 
 
 func _load_settings() -> void:
+	I18n.set_language(I18n.DEFAULT_LANGUAGE)
 	var config := ConfigFile.new()
 	if config.load(SETTINGS_PATH) == OK:
 		rules.kingdoms = clampi(int(config.get_value("game", "kingdoms", 4)), 1, 4)
 		rules.allow_doubling = bool(config.get_value("game", "doubling", true))
 		rules.hearts_lead_restricted = bool(config.get_value("game", "hearts_restricted", true))
+		I18n.set_language(str(config.get_value("ui", "language", I18n.DEFAULT_LANGUAGE)))
 
 
 func _save_settings() -> void:
@@ -1073,4 +1119,5 @@ func _save_settings() -> void:
 	config.set_value("game", "kingdoms", rules.kingdoms)
 	config.set_value("game", "doubling", rules.allow_doubling)
 	config.set_value("game", "hearts_restricted", rules.hearts_lead_restricted)
+	config.set_value("ui", "language", I18n.language)
 	config.save(SETTINGS_PATH)

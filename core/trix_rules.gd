@@ -39,6 +39,14 @@ const DESCRIPTIONS_AR: Dictionary = {
 	Contract.TRIX: "تخلّص من أوراقك أولاً",
 }
 
+const DESCRIPTIONS_EN: Dictionary = {
+	Contract.KING_OF_HEARTS: "Avoid taking the King of Hearts",
+	Contract.QUEENS: "Avoid taking any queen",
+	Contract.DIAMONDS: "Avoid taking diamond cards",
+	Contract.ELTOOSH: "Avoid taking any trick",
+	Contract.TRIX: "Get rid of your cards first",
+}
+
 ## Number of kingdoms in a session (each kingdom plays all five contracts).
 var kingdoms := 4
 ## In King of Hearts you may not lead hearts while holding another suit.

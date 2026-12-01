@@ -21,7 +21,7 @@ const ACE := 12
 const RANK_NAMES: Array[String] = ["2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K", "A"]
 const SUIT_SYMBOLS: Array[String] = ["♠", "♥", "♦", "♣"]
 const SUIT_NAMES_AR: Array[String] = ["بستوني", "كبة", "ديناري", "سباتي"]
-const SUIT_NAMES_EN: Array[String] = ["spades", "hearts", "diamonds", "clubs"]
+const SUIT_NAMES_EN: Array[String] = ["Spades", "Hearts", "Diamonds", "Clubs"]
 
 
 static func make(suit: int, rank: int) -> int:

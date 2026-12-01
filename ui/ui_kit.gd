@@ -39,7 +39,7 @@ static func button(text: String, primary: bool = false, font_size: int = 20) -> 
 	b.custom_minimum_size = Vector2(0, 50)
 	b.focus_mode = Control.FOCUS_NONE
 	b.add_theme_font_size_override("font_size", font_size)
-	b.text_direction = Control.TEXT_DIRECTION_RTL
+	b.text_direction = Control.TEXT_DIRECTION_AUTO
 
 	if primary:
 		b.add_theme_color_override("font_color", Color("#16241c"))
@@ -60,14 +60,13 @@ static func button(text: String, primary: bool = false, font_size: int = 20) -> 
 	return b
 
 
-static func label(text: String, font_size: int = 20, color: Color = CREAM, rtl: bool = true) -> Label:
+static func label(text: String, font_size: int = 20, color: Color = CREAM) -> Label:
 	var l := Label.new()
 	l.text = text
 	l.add_theme_font_size_override("font_size", font_size)
 	l.add_theme_color_override("font_color", color)
-	if rtl:
-		l.text_direction = Control.TEXT_DIRECTION_RTL
-		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.text_direction = Control.TEXT_DIRECTION_AUTO
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	return l
 
 

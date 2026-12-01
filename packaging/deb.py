@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import gzip
 import os
+import shutil
 import stat
 import sys
 import tarfile
@@ -159,8 +160,6 @@ def main() -> None:
     DIST.mkdir(exist_ok=True)
     tree = DIST / f"deb-{PKG}"
     if tree.exists():
-        import shutil
-
         shutil.rmtree(tree)
 
     (tree / "DEBIAN").mkdir(parents=True)
@@ -225,6 +224,7 @@ def main() -> None:
 
     control_tar.unlink()
     data_tar.unlink()
+    shutil.rmtree(tree)
 
     print(f"✓ تم إنشاء الحزمة: {output}")
     print(f"  الحجم: {output.stat().st_size / (1024 * 1024):.1f} MB")

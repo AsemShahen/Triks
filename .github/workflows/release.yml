@@ -61,11 +61,20 @@ jobs:
           chmod +x squashfs-root/AppRun
           APPIMAGETOOL="$PWD/squashfs-root/AppRun" VERSION="$VERSION" ./packaging/appimage.sh
 
+      - name: إنشاء ملف التحقق SHA256
+        run: |
+          cd dist
+          sha256sum trix_*.deb Trix-*.AppImage > SHA256SUMS
+          cat SHA256SUMS
+
       - name: حفظ النواتج كـ Artifacts
         uses: actions/upload-artifact@v4
         with:
           name: trix-linux-${{ env.VERSION }}
-          path: dist/*
+          path: |
+            dist/*.deb
+            dist/*.AppImage
+            dist/SHA256SUMS
           if-no-files-found: error
 
       - name: نشر الإصدار على GitHub
@@ -74,10 +83,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
+          assets=(dist/*.deb dist/*.AppImage dist/SHA256SUMS)
           if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
-            gh release upload "$GITHUB_REF_NAME" dist/* --clobber
+            gh release upload "$GITHUB_REF_NAME" "${assets[@]}" --clobber
           else
-            gh release create "$GITHUB_REF_NAME" dist/* \
+            gh release create "$GITHUB_REF_NAME" "${assets[@]}" \
               --title "تريكس $GITHUB_REF_NAME" \
               --generate-notes
           fi

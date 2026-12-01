@@ -34,7 +34,7 @@ mkdir -p "$APPDIR/usr/bin" \
 
 install -m 755 "$BINARY" "$APPDIR/usr/bin/trix"
 install -m 644 assets/icon.svg "$APPDIR/trix.svg"
-ln -sf trix.svg "$APPDIR/.DirIcon"
+cp assets/icon.svg "$APPDIR/.DirIcon"
 
 cat > "$APPDIR/trix.desktop" <<'EOF'
 [Desktop Entry]
@@ -64,6 +64,7 @@ mkdir -p dist
 rm -f "$OUT"
 ARCH=x86_64 NO_STRIP=1 "$APPIMAGETOOL" --no-appstream "$APPDIR" "$OUT"
 chmod 755 "$OUT"
+rm -rf "$APPDIR"
 
 echo "✓ تم إنشاء: $OUT"
 echo "  التشغيل: chmod +x $OUT && ./$OUT"
